@@ -155,3 +155,7 @@ The application runs in one container with the UI and backend together. Render h
 - Not production-certified. The public seed accounts are fictional with shared known credentials; no email sending, attachment handling, SLA scheduling, user provisioning, SSO, password reset or notifications are included. ADMIN and AGENT share staff workflow permissions.
 - The demo uses Hibernate schema update for simplicity. A real deployment needs versioned migrations (e.g., Flyway), backup/recovery, secret rotation, proper tenant/user management, long-term audit retention, rate limiting, resource quotas, maintenance and vulnerability scanning/updates. Dependency versions should be reviewed and updated before use with real data.
 - Dashboard and UI test coverage is representative, not exhaustive cross-browser/accessibility or load testing. No claim of an independent production project or genuine previous commits; the repository's commit history records actual new build phases.
+
+### Recorded execution evidence (December 24, 2026)
+
+The real PostgreSQL runtime passed **33/33 HTTP checks** across **13 distinct `/api` method/path combinations** plus authentication and health. The Spring integration suite passed **13/13 test methods**. See [API test execution report](docs/API-TEST-REPORT.md) and [machine-readable evidence](docs/api-smoke-results.csv).
