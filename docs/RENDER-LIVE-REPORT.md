@@ -36,3 +36,7 @@ The full hosted lifecycle script could not complete: the execution environment b
 The complete lifecycle already passed against an isolated local PostgreSQL instance: **33/33 HTTP checks**, **13/13 Spring integration tests**, **11/11 local browser checks including mobile**. Covers ticket creation, assignment/reassignment, priority, permitted transitions, comments, history, role isolation, CSRF, and logout. See [local API test report](API-TEST-REPORT.md), [HTTP evidence CSV](api-smoke-results.csv), and [browser screenshots](screenshots/).
 
 No real production data, payments, security scan, load testing, or production certification. The free Render service may sleep and the free demo database expires January 23, 2027; migration or another free database is needed before then.
+
+## December 24, 2026 — signup release retest
+
+Render showed release 6586b0e deployed; hosted health UP. A fresh synthetic requester registration rejected mismatched passwords, accepted an exactly eight-character password with a letter and digit, and confirmed creation. The new account signed in to the Requester dashboard containing zero tickets, then signed out to the login screen. Latest isolated real-PostgreSQL suite: 46/46 HTTP checks across 14 routes, 17/17 integration tests, 16/16 Chromium UI checks. Signup never grants agent/admin role. The hosted retest covered the new signup flow, not every REST contract; production password recovery, email verification and rate limiting remain outside this portfolio demo.
