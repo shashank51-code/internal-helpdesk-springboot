@@ -7,6 +7,10 @@ import java.util.List;
 
 public final class ApiModels {
     private ApiModels(){}
+    public record Signup(@NotBlank @Pattern(regexp="[A-Za-z0-9_][A-Za-z0-9_.-]{2,39}") String username,
+                         @NotBlank @Size(min=2,max=80) String displayName,
+                         @NotBlank @Size(min=8,max=72) String password,
+                         @Null(message="Public signup can only create requester accounts") String role) {}
     public record CreateTicket(@NotBlank @Size(min=5,max=120) String title,
                                @NotBlank @Size(min=10,max=2000) String description,
                                @NotNull Category category,@NotNull Priority priority) {}

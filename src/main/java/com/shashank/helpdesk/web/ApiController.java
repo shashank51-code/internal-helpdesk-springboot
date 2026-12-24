@@ -2,6 +2,7 @@ package com.shashank.helpdesk.web;
 
 import com.shashank.helpdesk.domain.*;
 import com.shashank.helpdesk.service.TicketService;
+import com.shashank.helpdesk.service.AccountService;
 import com.shashank.helpdesk.web.ApiModels.*;
 import jakarta.validation.Valid;
 import org.springframework.http.*;
@@ -14,8 +15,9 @@ import java.util.*;
 @RestController
 @RequestMapping("/api")
 public class ApiController {
-    private final TicketService service;
-    public ApiController(TicketService service){this.service=service;}
+    private final TicketService service; private final AccountService accounts;
+    public ApiController(TicketService service, AccountService accounts){this.service=service;this.accounts=accounts;}
+    @PostMapping("/signup") public ResponseEntity<UserView> signup(@Valid @RequestBody Signup input){return ResponseEntity.status(HttpStatus.CREATED).body(accounts.signup(input));}
     @GetMapping("/csrf") public Map<String,String> csrf(CsrfToken token){return Map.of("headerName",token.getHeaderName(),"token",token.getToken());}
     @GetMapping("/session") public UserView session(Principal p){return service.session(p.getName());}
     @GetMapping("/staff") public List<UserView> staff(Principal p){return service.staff(p.getName());}

@@ -12,6 +12,7 @@ A portfolio-oriented internal IT support desk built with **Java 21, Spring Boot,
 - Conversation and separate immutable activity events for creation, assignment, status, priority and commenting.
 - Search by ticket number/title/description, filter by status/priority/category/assignee, unassigned queue, closed ticket view, paginated responses and deterministic updated-time ordering.
 - Validated request DTOs and consistent JSON responses (`400`, `401`, `403`, `404`, `409`). Database IDs, foreign keys, indexes, optimistic lock (`@Version`) and transaction boundaries support consistency.
+- Public requester-only signup with unique case-normalized usernames, validated passwords, BCrypt and CSRF; no administrative self-registration.
 - Session authentication, BCrypt credential hashes, CSRF tokens on state-changing methods, separate role-restricted endpoints and password-free response DTOs. All sample account names and tickets are fictional.
 
 ## Quick start — Docker + PostgreSQL
@@ -22,7 +23,7 @@ Requirements: Docker Desktop or compatible Docker + Compose. In this repository:
 docker compose up --build
 ```
 
-Open **http://localhost:8080**. Use a prefilled demo role button. If ports are occupied, adjust the local host mapping. The compose file binds database and web ports to loopback only. The database volume persists the demo records; `docker compose down` stops containers without deleting data.
+Open **http://localhost:8080**. Click **Create an account** to register a new requester, then sign in, or use a prefilled demo role button. If ports are occupied, adjust the local host mapping. The compose file binds database and web ports to loopback only. The database volume persists the demo records; `docker compose down` stops containers without deleting data.
 
 Alternatively use a local **JDK 21 with Maven 3.9+** and PostgreSQL 16. Create a database and user, grant schema creation rights (or precreate a `helpdesk` schema), then export environment variables (see `.env.example`, which is an example only):
 
@@ -82,11 +83,12 @@ erDiagram
 
 ## REST API reference
 
-Every `/api` route except `/api/csrf` requires a valid session. For `POST` and `PATCH`, supply the CSRF header and session cookies. `GET /actuator/health` is a public health check.
+Every `/api` route except `/api/csrf` and `POST /api/signup` requires a valid session. For `POST` and `PATCH`, supply the CSRF header and session cookies. `GET /actuator/health` is a public health check.
 
 | Method | Path | Purpose / success |
 |---|---|---|
 | GET | `/api/csrf` | Fresh CSRF header/token (200) |
+| POST | `/api/signup` | Public registration; requester-only account (201), duplicate (409), invalid (400) |
 | POST | `/login` | Form username/password, CSRF; session cookie (204) |
 | POST | `/logout` | Invalidate session, CSRF (204) |
 | GET | `/api/session` | Signed-in identity and role, safe DTO (200) |
@@ -158,6 +160,9 @@ The application runs in one container with the UI and backend together. Render h
 
 ### Recorded execution evidence (December 24, 2026)
 
-The real PostgreSQL runtime passed **33/33 HTTP checks** across **13 distinct `/api` method/path combinations** plus authentication and health. The Spring integration suite passed **13/13 test methods**. See [API test execution report](docs/API-TEST-REPORT.md) and [machine-readable evidence](docs/api-smoke-results.csv).
+The real PostgreSQL runtime passed **46/46 HTTP checks** across **14 distinct `/api` method/path combinations** plus authentication and health. The Spring integration suite passed **17/17 test methods**. See [API test execution report](docs/API-TEST-REPORT.md) and [machine-readable evidence](docs/api-smoke-results.csv).
 
-The full browser workflow passed **11/11 checks** in Chromium 140, including the 390 px mobile layout. See [browser verification evidence](docs/screenshots/ui-smoke.json) and sample screens: [sign-in](docs/screenshots/01-sign-in.png), [dashboard](docs/screenshots/02-dashboard.png), [ticket detail](docs/screenshots/03-ticket-detail.png), [mobile](docs/screenshots/04-mobile-overview.png).
+The full browser workflow passed **16/16 checks** in Chromium 140, including the 390 px mobile layout. See [browser verification evidence](docs/screenshots/ui-smoke.json) and sample screens: [sign-in](docs/screenshots/01-sign-in.png), [dashboard](docs/screenshots/02-dashboard.png), [ticket detail](docs/screenshots/03-ticket-detail.png), [mobile](docs/screenshots/04-mobile-overview.png), [signup](docs/screenshots/05-signup.png), [new requester dashboard](docs/screenshots/06-new-requester.png).
+
+### Signup scope
+Public signup creates a REQUESTER account only. Passwords must have 8–72 characters (maximum 72 UTF-8 bytes), at least one letter and one digit. Usernames are case-insensitive and unique. Sign-in follows signup; agents/admins are provisioned separately. Use fictional names and unique demo passwords, not real credentials. Email verification, password reset and anti-abuse/rate-limiting controls are not implemented, so this is a demo rather than an internet production identity system.

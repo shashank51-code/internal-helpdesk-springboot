@@ -1,8 +1,13 @@
 {
-  "timestamp": "2026-12-24T13:59:05.956846+00:00",
+  "timestamp": "2026-12-24T17:04:45.182089+00:00",
   "baseUrl": "http://127.0.0.1:18082",
   "checks": [
     "Login view rendered",
+    "Signup opens from public login",
+    "Signup password mismatch rejected",
+    "Signup succeeds and returns to sign in",
+    "New requester signs in with isolated empty dashboard",
+    "New requester signs out",
     "Agent login; live metrics and queue render",
     "Ticket created through form",
     "Assign ticket through detail UI",
@@ -14,5 +19,5 @@
     "Requester login has restricted navigation",
     "Mobile layout width fits viewport"
   ],
-  "passed": 11
+  "passed": 16
 }

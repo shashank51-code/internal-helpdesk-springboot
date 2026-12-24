@@ -14,9 +14,9 @@ import jakarta.servlet.http.HttpServletResponse;
 @Configuration
 public class SecurityConfiguration {
     @Bean PasswordEncoder passwordEncoder(){return new BCryptPasswordEncoder();}
-    @Bean UserDetailsService userDetailsService(UserRepository repo){return username->repo.findByUsername(username).map(u->User.withUsername(u.getUsername()).password(u.getPasswordHash()).roles(u.getRole().name()).build()).orElseThrow(()->new UsernameNotFoundException("Invalid credentials"));}
+    @Bean UserDetailsService userDetailsService(UserRepository repo){return username->repo.findByUsername(username.trim().toLowerCase(java.util.Locale.ROOT)).map(u->User.withUsername(u.getUsername()).password(u.getPasswordHash()).roles(u.getRole().name()).build()).orElseThrow(()->new UsernameNotFoundException("Invalid credentials"));}
     @Bean SecurityFilterChain security(HttpSecurity http)throws Exception{
-        http.authorizeHttpRequests(a->a.requestMatchers("/","/index.html","/styles.css","/app.js","/favicon.svg","/api/csrf","/actuator/health","/error","/login").permitAll().anyRequest().authenticated())
+        http.authorizeHttpRequests(a->a.requestMatchers(org.springframework.http.HttpMethod.POST,"/api/signup").permitAll().requestMatchers("/","/index.html","/styles.css","/app.js","/favicon.svg","/api/csrf","/actuator/health","/error","/login").permitAll().anyRequest().authenticated())
             .csrf(c->c.csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse()).csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler()))
             .formLogin(f->f.loginPage("/").loginProcessingUrl("/login").successHandler((req,res,auth)->res.setStatus(204)).failureHandler((req,res,e)->jsonError(res,401,"Invalid username or password.")))
             .logout(l->l.logoutUrl("/logout").logoutSuccessHandler((req,res,auth)->res.setStatus(204)))

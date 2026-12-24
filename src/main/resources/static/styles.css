@@ -6,3 +6,5 @@
 
 /* Contain visually hidden table headings within the scrolling region. */
 .table-scroll{position:relative}
+
+.auth-switch{margin-top:16px;font-size:13px}.text-button{background:transparent;color:var(--brand-dark);font-weight:750;padding:4px;text-decoration:underline;text-underline-offset:2px}.text-button:hover{color:var(--brand)}#signupDialog .dialog-head p{font-size:12px;margin-top:5px}#signupDialog{max-width:500px}

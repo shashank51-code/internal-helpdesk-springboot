@@ -68,6 +68,22 @@ check('H30',owner,'POST',path+'/comments',409,'Closed ticket rejects new comment
 check('H31',agent,'GET',path+'/history',200,'Audit history contains all lifecycle events',verify=lambda d: {'CREATED','ASSIGNED','PRIORITY_CHANGED','STATUS_CHANGED','COMMENTED'}<={e['action'] for e in d})
 check('H32',agent,'POST','/logout',204,'Agent signs out')
 check('H33',agent,'GET','/api/session',401,'Session no longer authenticated')
+# Public registration; use unique synthetic accounts per run.
+newcomer=Session(); username='signup_'+datetime.datetime.now().strftime('%H%M%S%f'); password='SignupTest123!'
+reg={'username':username,'displayName':'Synthetic Requester','password':password}
+check('S01',newcomer,'POST','/api/signup',400,'Invalid registration rejected',{**reg,'username':'x!','password':'tiny'},verify=lambda d:'username' in d['fields'])
+check('S02',newcomer,'POST','/api/signup',400,'Privileged role injection rejected',{**reg,'role':'ADMIN'})
+check('S03',newcomer,'POST','/api/signup',403,'Signup requires CSRF',reg,csrf=False)
+check('S04',newcomer,'POST','/api/signup',201,'New requester account created; password absent',reg,verify=lambda d:d['role']=='REQUESTER' and d['username']==username and 'passwordHash' not in d and 'password' not in d)
+check('S05',newcomer,'POST','/api/signup',409,'Case-insensitive duplicate username rejected',{**reg,'username':username.upper()})
+check('S06',newcomer,'POST','/login',204,'New account can sign in',{'username':username,'password':password},form=True)
+check('S07',newcomer,'GET','/api/session',200,'New session is requester only',verify=lambda d:d['role']=='REQUESTER' and d['username']==username)
+check('S08',newcomer,'GET','/api/dashboard',200,'Fresh requester dashboard has no tickets',verify=lambda d:d['total']==0)
+check('S09',newcomer,'GET',path,404,'New requester cannot see another requester ticket')
+check('S10',newcomer,'GET','/api/staff',403,'New requester cannot access staff')
+check('S11',newcomer,'POST','/api/tickets',201,'New requester can create own request',sample,verify=lambda d:d['requester']['username']==username)
+check('S12',newcomer,'POST','/logout',204,'New requester signs out')
+check('S13',newcomer,'GET','/api/session',401,'New session invalidated after logout')
 report=Path(a.report);report.parent.mkdir(exist_ok=True,parents=True)
 with report.open('w',newline='',encoding='utf-8') as f:
  w=csv.writer(f);w.writerow(['Test case','Method','Actual URL path','Expected behavior','Expected HTTP','Actual HTTP','Result','Response evidence (truncated)','Timestamp UTC']);w.writerows(results)

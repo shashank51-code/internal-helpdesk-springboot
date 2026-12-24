@@ -45,4 +45,30 @@ class HelpdeskApiIntegrationTest {
     @Test void priorityModificationIsAudited()throws Exception{long id=create("Priority test ticket");mvc.perform(patch("/api/tickets/{id}/priority",id).with(agent()).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(body(Map.of("priority","URGENT")))).andExpect(status().isOk()).andExpect(jsonPath("$.priority").value("URGENT"));mvc.perform(get("/api/tickets/{id}/history",id).with(agent())).andExpect(status().isOk()).andExpect(jsonPath("$[*].action",hasItems("CREATED","PRIORITY_CHANGED")));}
     @Test void commentAndHistoryPersistWithOwnerRestriction()throws Exception{long id=create("Conversation test ticket");mvc.perform(post("/api/tickets/{id}/comments",id).with(requester()).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(body(Map.of("body","Synthetic status update")))).andExpect(status().isCreated()).andExpect(jsonPath("$.author.username").value("requester"));mvc.perform(get("/api/tickets/{id}/comments",id).with(agent())).andExpect(status().isOk()).andExpect(jsonPath("$[0].body").value("Synthetic status update"));mvc.perform(get("/api/tickets/{id}/history",id).with(agent())).andExpect(status().isOk()).andExpect(jsonPath("$[*].action",hasItems("CREATED","COMMENTED")));mvc.perform(get("/api/tickets/{id}/comments",id).with(other())).andExpect(status().isNotFound());mvc.perform(get("/api/tickets/{id}/history",id).with(other())).andExpect(status().isNotFound());mvc.perform(post("/api/tickets/{id}/comments",id).with(requester()).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(body(Map.of("body","   ")))).andExpect(status().isBadRequest());}
     @Test void healthAndUiAvailable()throws Exception{mvc.perform(get("/actuator/health")).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("UP"));mvc.perform(get("/")).andExpect(status().isOk());mvc.perform(get("/index.html")).andExpect(status().isOk()).andExpect(content().string(containsString("DeskFlow")));}
+
+    private ResultActions signup(Map<String,String> input)throws Exception{return mvc.perform(post("/api/signup").with(csrf()).contentType(MediaType.APPLICATION_JSON).content(body(input)));}
+    @Test void signupCreatesOnlyRequesterAndAuthenticates()throws Exception{
+        String name="signup_case";String pass="SignupDemo123";
+        signup(Map.of("username",name,"displayName","Signup Example","password",pass)).andExpect(status().isCreated()).andExpect(jsonPath("$.role").value("REQUESTER")).andExpect(jsonPath("$.passwordHash").doesNotExist());
+        var stored=users.findByUsername(name).orElseThrow();org.junit.jupiter.api.Assertions.assertNotEquals(pass,stored.getPasswordHash());
+        var login=mvc.perform(formLogin("/login").user(name).password(pass)).andExpect(status().isNoContent()).andExpect(authenticated().withUsername(name)).andReturn();
+        var session=(org.springframework.mock.web.MockHttpSession)login.getRequest().getSession(false);
+        mvc.perform(get("/api/dashboard").session(session)).andExpect(status().isOk()).andExpect(jsonPath("$.total").value(0));
+        mvc.perform(get("/api/staff").session(session)).andExpect(status().isForbidden());
+        long existing=create("Existing requester isolation test");
+        mvc.perform(get("/api/tickets/{id}",existing).session(session)).andExpect(status().isNotFound());
+        mvc.perform(post("/logout").session(session).with(csrf())).andExpect(status().isNoContent());
+    }
+    @Test void signupRejectsDuplicateCaseVariants()throws Exception{
+        signup(Map.of("username","AGENT","displayName","Duplicate","password","SignupDemo123")).andExpect(status().isConflict());
+    }
+    @Test void signupRejectsInvalidFieldsAndMissingCsrf()throws Exception{
+        signup(Map.of("username","x!","displayName","A","password","abc")).andExpect(status().isBadRequest()).andExpect(jsonPath("$.fields.username").exists());
+        signup(Map.of("username","bad_password","displayName","Valid Name","password","onlyletters")).andExpect(status().isBadRequest());
+        mvc.perform(post("/api/signup").contentType(MediaType.APPLICATION_JSON).content(body(Map.of("username","no_csrf","displayName","Valid Name","password","SignupDemo123")))).andExpect(status().isForbidden());
+    }
+    @Test void signupRejectsRoleEscalation()throws Exception{
+        signup(Map.of("username","escalation_user","displayName","Privilege Test","password","SignupDemo123","role","ADMIN")).andExpect(status().isBadRequest());
+        org.junit.jupiter.api.Assertions.assertTrue(users.findByUsername("escalation_user").isEmpty());
+    }
 }
