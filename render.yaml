@@ -1,0 +1,23 @@
+# Render free web service; explicitly supply an existing PostgreSQL database.
+# FREE PostgreSQL has time/quantity limitations. Do not provision paid resources.
+services:
+  - type: web
+    name: deskflow-helpdesk
+    runtime: docker
+    plan: free
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_USER
+        sync: false
+      - key: DATABASE_PASSWORD
+        sync: false
+      - key: DATABASE_SCHEMA
+        value: helpdesk
+      - key: SESSION_COOKIE_SECURE
+        value: true
+      - key: APP_DEMO_SEED
+        value: true
+      - key: APP_DDL_AUTO
+        value: update

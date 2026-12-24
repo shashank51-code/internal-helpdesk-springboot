@@ -18,12 +18,14 @@ spring:
     hikari:
       maximum-pool-size: 5
       minimum-idle: 1
+      connection-init-sql: CREATE SCHEMA IF NOT EXISTS ${DATABASE_SCHEMA:public}
   jpa:
     open-in-view: false
     hibernate:
       ddl-auto: ${APP_DDL_AUTO:update}
     properties:
       hibernate.jdbc.time_zone: UTC
+      hibernate.default_schema: ${DATABASE_SCHEMA:public}
   jackson:
     serialization:
       write-dates-as-timestamps: false

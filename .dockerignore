@@ -1,0 +1,8 @@
+.git
+.tools
+.local
+target
+.env
+*.log
+docs
+scripts
