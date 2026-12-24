@@ -1,23 +1,39 @@
-# Render free web service; explicitly supply an existing PostgreSQL database.
-# FREE PostgreSQL has time/quantity limitations. Do not provision paid resources.
+# Free demo; share existing PostgreSQL instance using isolated helpdesk schema.
 services:
   - type: web
     name: deskflow-helpdesk
     runtime: docker
+    region: singapore
     plan: free
     healthCheckPath: /actuator/health
     envVars:
       - key: DATABASE_URL
-        sync: false
+        value: "jdbc:postgresql://${DATABASE_HOST}:${DATABASE_PORT}/${DATABASE_NAME}"
+      - key: DATABASE_HOST
+        fromDatabase:
+          name: shashank-portfolio-demo
+          property: host
+      - key: DATABASE_PORT
+        fromDatabase:
+          name: shashank-portfolio-demo
+          property: port
+      - key: DATABASE_NAME
+        fromDatabase:
+          name: shashank-portfolio-demo
+          property: database
       - key: DATABASE_USER
-        sync: false
+        fromDatabase:
+          name: shashank-portfolio-demo
+          property: user
       - key: DATABASE_PASSWORD
-        sync: false
+        fromDatabase:
+          name: shashank-portfolio-demo
+          property: password
       - key: DATABASE_SCHEMA
         value: helpdesk
       - key: SESSION_COOKIE_SECURE
-        value: true
+        value: "true"
       - key: APP_DEMO_SEED
-        value: true
+        value: "true"
       - key: APP_DDL_AUTO
         value: update
