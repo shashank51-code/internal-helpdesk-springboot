@@ -159,3 +159,5 @@ The application runs in one container with the UI and backend together. Render h
 ### Recorded execution evidence (December 24, 2026)
 
 The real PostgreSQL runtime passed **33/33 HTTP checks** across **13 distinct `/api` method/path combinations** plus authentication and health. The Spring integration suite passed **13/13 test methods**. See [API test execution report](docs/API-TEST-REPORT.md) and [machine-readable evidence](docs/api-smoke-results.csv).
+
+The full browser workflow passed **11/11 checks** in Chromium 140, including the 390 px mobile layout. See [browser verification evidence](docs/screenshots/ui-smoke.json) and sample screens: [sign-in](docs/screenshots/01-sign-in.png), [dashboard](docs/screenshots/02-dashboard.png), [ticket detail](docs/screenshots/03-ticket-detail.png), [mobile](docs/screenshots/04-mobile-overview.png).

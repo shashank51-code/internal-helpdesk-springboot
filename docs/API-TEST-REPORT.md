@@ -12,7 +12,7 @@
 | HTTP failed / skipped | 0 / 0 |
 | Spring integration methods passed | 13 / 13 |
 
-Actual HTTP health returned `{"status":"UP"}`. The packaged server served the HTML dashboard shell successfully. Full interactive browser execution is separate from this API report. The response evidence, actual timestamp and exact paths are retained in [api-smoke-results.csv](api-smoke-results.csv). CSRF token values are redacted.
+Actual HTTP health returned `{"status":"UP"}`. The packaged server served the HTML dashboard shell successfully. A subsequent full interactive Chromium browser suite passed 11/11 checks, including a 390 px mobile viewport; see [browser evidence](screenshots/ui-smoke.json). The response evidence, actual timestamp and exact paths are retained in [api-smoke-results.csv](api-smoke-results.csv). CSRF token values are redacted.
 
 ## Executed cases
 
