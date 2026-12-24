@@ -1,5 +1,7 @@
 FROM maven:3.9.9-eclipse-temurin-21 AS build
 WORKDIR /app
+# Use the documented Google Cloud Maven Central mirror for cloud builds.
+RUN mkdir -p /root/.m2 && printf '%s\n' '<settings><mirrors><mirror><id>google-maven-central</id><name>Cloud Storage Maven Central mirror</name><url>https://maven-central.storage-download.googleapis.com/maven2/</url><mirrorOf>central</mirrorOf></mirror></mirrors></settings>' > /root/.m2/settings.xml
 COPY pom.xml .
 COPY src ./src
 RUN mvn -B -DskipTests package
